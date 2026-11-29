@@ -1,0 +1,9 @@
+{"dialect":"postgres","sql":"SELECT id, name FROM sample_items WHERE id = 1","id":"q1"}
+{"dialect":"postgres","sql":"WITH c AS (SELECT 1 AS x) SELECT x FROM c","id":"q2"}
+{"dialect":"postgres","sql":"SELECT E'it\\'s' AS label","id":"q3"}
+{"dialect":"mysql","sql":"SELECT 'it\\'s' FROM sample_items","id":"q4"}
+{"dialect":"mysql","sql":"SHOW TABLES","id":"q5"}
+{"dialect":"postgres","sql":"EXPLAIN SELECT 1","id":"q6"}
+{"dialect":"mariadb","sql":"SELECT 1 -- a note"}
+{"dialect":"postgres","sql":"SELECT $$a;b$$","id":"q8"}
+{"dialect":"postgres","sql":"SELECT 1;","id":9}
