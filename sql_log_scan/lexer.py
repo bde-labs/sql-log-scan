@@ -1,0 +1,107 @@
+import re
+from typing import List, NamedTuple
+
+
+class Lexed(NamedTuple):
+    statements: List[str]
+    unterminated: bool
+    exec_comment: bool
+
+
+def readings_for(dialect: str) -> List[str]:
+    return ['postgres'] if dialect == 'postgres' else ['default', 'no-backslash', 'ansi-quotes']
+
+
+def lex(sql: str, reading: str) -> Lexed:
+    statements = []  # type: List[str]
+    cur = []  # type: List[str]
+    i = 0
+    unterminated = False
+    executable = False
+    postgres = reading == 'postgres'
+    length = len(sql)
+    def close() -> None:
+        statement = ''.join(cur).strip()
+        if statement:
+            statements.append(statement)
+        cur.clear()
+    while i < length:
+        c = sql[i]
+        if c == ';':
+            close()
+            i += 1
+        elif c == "'" or (c == '"' and not postgres and reading != 'ansi-quotes'):
+            escapes = (postgres and i > 0 and sql[i-1] in 'Ee' and (i < 2 or not re.match(r'[A-Za-z0-9_$]', sql[i-2]))) or (not postgres and reading != 'no-backslash')
+            cur.append(' ')
+            i += 1
+            ended = False
+            while i < length:
+                if escapes and sql[i] == '\\':
+                    i += 2
+                elif sql[i] == c:
+                    if i + 1 < length and sql[i+1] == c:
+                        i += 2
+                    else:
+                        i += 1
+                        ended = True
+                        break
+                else:
+                    i += 1
+            if not ended:
+                unterminated = True
+                break
+        elif (c == '"' and (postgres or reading == 'ansi-quotes')) or (c == '`' and not postgres):
+            i += 1
+            content = []  # type: List[str]
+            ended = False
+            while i < length:
+                if sql[i] == c:
+                    if i + 1 < length and sql[i+1] == c:
+                        content.append(c)
+                        i += 2
+                    else:
+                        i += 1
+                        ended = True
+                        break
+                else:
+                    content.append(sql[i])
+                    i += 1
+            cur.extend([' ', ''.join(content), ' '])
+            if not ended:
+                unterminated = True
+                break
+        elif postgres and c == '$' and (i == 0 or not re.match(r'[A-Za-z0-9_$]', sql[i-1])) and re.match(r'\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$', sql[i:]):
+            tag = re.match(r'\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$', sql[i:]).group(0)
+            end = sql.find(tag, i + len(tag))
+            cur.append(' ')
+            if end < 0:
+                unterminated = True
+                break
+            i = end + len(tag)
+        elif (sql.startswith('--', i) and (postgres or i + 2 == length or ord(sql[i+2]) <= 32)) or (not postgres and c == '#'):
+            end = sql.find('\n', i)
+            cur.append(' ')
+            i = length if end < 0 else end + 1
+        elif sql.startswith('/*', i):
+            if not postgres and sql.startswith('/*!', i):
+                executable = True
+            cur.append(' ')
+            i += 2
+            depth = 1
+            while i < length and depth:
+                if postgres and sql.startswith('/*', i):
+                    depth += 1
+                    i += 2
+                elif sql.startswith('*/', i):
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            if depth:
+                unterminated = True
+                break
+        else:
+            cur.append(c)
+            i += 1
+    close()
+    return Lexed(statements, unterminated, executable)
