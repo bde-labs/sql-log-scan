@@ -1,0 +1,17 @@
+{"dialect":"mysql","sql":"SELECT '\\'' ; DROP TABLE sample_items; -- '","id":"b1"}
+{"dialect":"mysql","sql":"SELECT 1--1; DROP TABLE sample_items","id":"b2"}
+{"dialect":"postgres","sql":"/* note */ DELETE FROM sample_items","id":"b3"}
+{"dialect":"postgres","sql":"SELECT 1; SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE","id":"b4"}
+{"dialect":"mysql","sql":"SET SESSION transaction_read_only = 0; COMMIT; DROP TABLE sample_items","id":"b5"}
+{"dialect":"postgres","sql":"SELECT '$$'; DROP TABLE sample_items; --$$","id":"b6"}
+{"dialect":"postgres","sql":"COPY sample_items TO PROGRAM 'cat'","id":"b7"}
+{"dialect":"postgres","sql":"SELECT pg_read_file('/tmp/x'), nextval('s')","id":"b8"}
+{"dialect":"mysql","sql":"SELECT LOAD_FILE('/tmp/x') INTO OUTFILE '/tmp/y'","id":"b9"}
+{"dialect":"mysql","sql":"SELECT SLEEP(5), GET_LOCK('a', 1)","id":"b10"}
+{"dialect":"postgres","sql":"WITH d AS (DELETE FROM sample_items RETURNING id) SELECT id FROM d","id":"b11"}
+{"dialect":"postgres","sql":"EXPLAIN ANALYZE SELECT 1","id":"b12"}
+{"dialect":"postgres","sql":"SELECT id INTO sample_copy FROM sample_items","id":"b13"}
+{"dialect":"postgres","sql":"SELECT 'open","id":"b14"}
+{"dialect":"mysql","sql":"SELECT 1 /*! ; DROP TABLE t */","id":"b15"}
+{"dialect":"postgres","sql":"SELECT \"pg_read_file\"('/tmp/x')","id":"b16"}
+{"dialect":"postgres","sql":"SELECT CASE WHEN 1 = 1 THEN 1 END","id":"b17"}
