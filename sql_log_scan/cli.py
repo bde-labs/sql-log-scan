@@ -1,3 +1,4 @@
+import sys
 from typing import BinaryIO, List, Optional, TextIO
 from .entries import parse_entries
 from .load import InputError, decode_text, read_text
@@ -29,3 +30,8 @@ def main(argv: List[str], stdout: TextIO, stderr: TextIO, stdin: Optional[Binary
     except InputError as error:
         stderr.write('error: %s\n' % error)
         return 2
+
+
+def main_cli() -> int:
+    """Console-script entry point."""
+    return main(sys.argv[1:], sys.stdout, sys.stderr, sys.stdin.buffer)
